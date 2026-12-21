@@ -39,7 +39,9 @@ jobs:
           # Failing lines are also emitted as annotations, which are public without sign-in.
           set -o pipefail
           cargo test -p chronotrace-core -p ctrace --no-fail-fast 2>&1 | tee test.log || {
-            grep -E "panicked|FAILED|failed|error(\[|:)|left:|right:" test.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+            # One annotation holding every failure line (GitHub shows at most 10 annotations per step).
+            msg=$(grep -E "panicked|FAILED|^failures:|^    [a-z_:]+$|error(\[|:)|left:|right:" test.log | grep -v "test result: ok" | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=cargo test failed::${msg}"
             exit 1
           }
       - name: Verification suite (correctness gate, not a timing source)
