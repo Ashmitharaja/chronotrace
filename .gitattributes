@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.rs text eol=lf
+# compiled into the binary with include_bytes!: must never be converted
+crates/chronotrace-core/src/dict/*.txt -text binary
+*.ctrace binary
+*.ctsk binary
