@@ -2,17 +2,15 @@
 
 One tag push publishes everything: GitHub Release binaries, crates.io, PyPI, npm, a GHCR image and the Pages site. No registry tokens are stored in the repository; each registry trusts this repository's GitHub Actions identity (OIDC).
 
-Replace `OWNER` with the GitHub account or organization throughout (`Cargo.toml`, `crates/chronotrace-node/package.json`, `README.md`, `crates/chronotrace-py/python/chronotrace/__init__.py`).
-
 ## One-time setup
 
 | registry | where | what to enter |
 |---|---|---|
 | GitHub | Settings → Environments | create `crates-io`, `pypi`, `npm` (add required reviewers if you want a manual gate) and `github-pages` |
 | GitHub Pages | Settings → Pages | Source: **GitHub Actions** |
-| crates.io | publish `chronotrace-core` and `ctrace` once by hand (`cargo login`, `cargo publish -p chronotrace-core`, `cargo publish -p ctrace`), then each crate → Settings → Trusted Publishing | repository `OWNER/chronotrace`, workflow `release.yml`, environment `crates-io` |
-| PyPI | Account → Publishing → add a pending publisher | project `chronotrace`, owner `OWNER`, repository `chronotrace`, workflow `release.yml`, environment `pypi` |
-| npm | publish `chronotrace` once by hand (`npm publish` from `crates/chronotrace-node` after a local build), then package → Settings → Trusted Publisher → GitHub Actions | organization/user `OWNER`, repository `chronotrace`, workflow `release.yml`, environment `npm` |
+| crates.io | publish `chronotrace-core` and `ctrace` once by hand (`cargo login`, `cargo publish -p chronotrace-core`, `cargo publish -p ctrace`), then each crate → Settings → Trusted Publishing | repository `Ashmitharaja/chronotrace`, workflow `release.yml`, environment `crates-io` |
+| PyPI | Account → Publishing → add a pending publisher | project `chronotrace`, owner `Ashmitharaja`, repository `chronotrace`, workflow `release.yml`, environment `pypi` |
+| npm | publish `chronotrace` once by hand (`npm publish` from `crates/chronotrace-node` after a local build), then package → Settings → Trusted Publisher → GitHub Actions | organization/user `Ashmitharaja`, repository `chronotrace`, workflow `release.yml`, environment `npm` |
 | GHCR | nothing: the workflow's `GITHUB_TOKEN` has `packages: write` | after the first push, make the package public under the repository's Packages tab if you want anonymous pulls |
 
 The npm platform packages (`chronotrace-linux-x64-gnu` and so on) are published by `napi pre-publish` during `npm publish`. Each needs its own trusted-publisher entry once it exists, or a first manual publish.
@@ -43,7 +41,7 @@ The npm platform packages (`chronotrace-linux-x64-gnu` and so on) are published 
    cargo install ctrace --version X.Y.Z && ctrace bench --verify --quick
    pip install chronotrace==X.Y.Z && python -c "import chronotrace; print(chronotrace.__version__)"
    npm view chronotrace@X.Y.Z version
-   docker run --rm ghcr.io/OWNER/chronotrace:X.Y.Z bench --verify --quick
+   docker run --rm ghcr.io/ashmitharaja/chronotrace:X.Y.Z bench --verify --quick
    ```
 
 ## If a job fails halfway

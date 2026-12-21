@@ -1,6 +1,6 @@
 """ChronoTrace: deterministic record/replay and time travel for AI agents and MCP.
 
-Thin bindings over the Rust core. See https://github.com/OWNER/chronotrace.
+Thin bindings over the Rust core. See https://github.com/Ashmitharaja/chronotrace.
 """
 from __future__ import annotations
 

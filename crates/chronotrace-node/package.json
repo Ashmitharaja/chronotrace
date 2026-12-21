@@ -5,7 +5,7 @@
   "main": "index.js",
   "types": "index.d.ts",
   "license": "MIT OR Apache-2.0",
-  "repository": { "type": "git", "url": "git+https://github.com/OWNER/chronotrace.git", "directory": "crates/chronotrace-node" },
+  "repository": { "type": "git", "url": "git+https://github.com/Ashmitharaja/chronotrace.git", "directory": "crates/chronotrace-node" },
   "keywords": ["mcp", "replay", "tracing", "agents", "opentelemetry", "llm"],
   "files": ["index.js", "index.d.ts", "wrapper.js", "wrapper.d.ts"],
   "napi": {

@@ -16,5 +16,5 @@ First release.
 - Python (PyO3, abi3) and Node (napi-rs) bindings; a shared golden Merkle root is checked in Rust, Python and Node tests.
 - Benchmarks and verification: 18-check `ctrace bench --verify`, Criterion microbenchmarks, hyperfine script, property tests, fault injection, golden tests, cargo-fuzz targets.
 
-[Unreleased]: https://github.com/OWNER/chronotrace/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/OWNER/chronotrace/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Ashmitharaja/chronotrace/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Ashmitharaja/chronotrace/releases/tag/v0.1.0

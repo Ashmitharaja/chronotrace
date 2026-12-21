@@ -17,7 +17,7 @@ Every performance number in this repository comes from a command you can run; se
 cargo install ctrace            # CLI
 pip install chronotrace         # Python >= 3.9 (abi3 wheels)
 npm install chronotrace         # Node >= 18 (prebuilt N-API binaries)
-docker run --rm -v "$PWD:/w" -w /w ghcr.io/OWNER/chronotrace:latest version
+docker run --rm -v "$PWD:/w" -w /w ghcr.io/ashmitharaja/chronotrace:latest version
 ```
 
 ## 60-second check
