@@ -1,0 +1,52 @@
+# Docs + benchmark site on GitHub Pages. Rebuilt on every release tag and on demand.
+name: Pages
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Benchmark report on this runner
+        run: cargo run --release -p ctrace -- bench --verify --out-json bench.json --out-md bench.md
+      - name: Criterion microbenchmarks
+        run: |
+          cargo bench -p chronotrace-core --bench core -- --warm-up-time 1 --measurement-time 3
+          python3 scripts/criterion_summary.py target/criterion
+      - name: API docs
+        run: cargo doc -p chronotrace-core --no-deps
+      - name: Assemble site
+        run: |
+          python3 -m pip install markdown==3.7
+          python3 scripts/build_site.py site
+          cp -r target/doc site/api
+          cp bench.json site/bench.json
+          cp bench-results/criterion.json site/criterion.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

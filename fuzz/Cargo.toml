@@ -1,0 +1,34 @@
+# Not a workspace member: needs nightly + cargo-fuzz (libFuzzer). Linux/macOS only.
+#   cargo +nightly fuzz run reader -- -max_total_time=60
+[package]
+name = "chronotrace-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+chronotrace-core = { path = "../crates/chronotrace-core" }
+
+[workspace]
+
+[[bin]]
+name = "reader"
+path = "fuzz_targets/reader.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "wire"
+path = "fuzz_targets/wire.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "mcp_redact"
+path = "fuzz_targets/mcp_redact.rs"
+test = false
+doc = false

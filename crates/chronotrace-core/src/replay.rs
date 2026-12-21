@@ -275,7 +275,7 @@ impl Clock {
 
 #[derive(Debug)]
 enum Inner {
-    Record(TraceWriter),
+    Record(Box<TraceWriter>),
     Replay(Replayer),
 }
 
@@ -291,7 +291,7 @@ pub struct Cassette {
 impl Cassette {
     pub fn record(path: impl AsRef<Path>, opts: WriterOptions, clock: Clock) -> Result<Self> {
         Ok(Self {
-            inner: Inner::Record(TraceWriter::create(path, opts)?),
+            inner: Inner::Record(Box::new(TraceWriter::create(path, opts)?)),
             clock,
             next_corr: 0,
             redactor: None,
