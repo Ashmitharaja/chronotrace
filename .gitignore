@@ -1,0 +1,17 @@
+/target
+**/target
+.cargo-env.sh
+bench-report.*
+*.ctrace
+*.ctsk
+!tests/golden/*.ctrace
+__pycache__/
+*.pyd
+*.so
+*.node
+node_modules/
+dist/
+.venv/
+site/
+fuzz/corpus
+fuzz/artifacts

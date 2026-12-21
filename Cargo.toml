@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/chronotrace-core", "crates/ctrace"]
+default-members = ["crates/chronotrace-core", "crates/ctrace"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/OWNER/chronotrace"
+homepage = "https://OWNER.github.io/chronotrace"
+authors = ["ChronoTrace contributors"]
+keywords = ["tracing", "replay", "mcp", "agents", "opentelemetry"]
+categories = ["development-tools::debugging", "compression"]
+
+[workspace.dependencies]
+chronotrace-core = { path = "crates/chronotrace-core", version = "0.1.0" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.bench]
+inherits = "release"
+strip = false
+debug = 1
