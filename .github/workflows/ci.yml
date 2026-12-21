@@ -34,7 +34,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Tests (unit, property, golden, faults, CLI)
-        run: cargo test -p chronotrace-core -p ctrace
+        shell: bash
+        run: |
+          # Failing lines are also emitted as annotations, which are public without sign-in.
+          set -o pipefail
+          cargo test -p chronotrace-core -p ctrace --no-fail-fast 2>&1 | tee test.log || {
+            grep -E "panicked|FAILED|failed|error(\[|:)|left:|right:" test.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
       - name: Verification suite (correctness gate, not a timing source)
         run: cargo run --release -p ctrace -- bench --verify --quick --out-md bench-quick.md
       - uses: actions/upload-artifact@v4
@@ -52,6 +59,7 @@ jobs:
 
   python:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -73,6 +81,7 @@ jobs:
 
   node:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -99,6 +108,12 @@ jobs:
       - name: 30 s per target
         working-directory: fuzz
         run: |
+          fail=0
           for t in reader wire mcp_redact; do
-            cargo +nightly fuzz run "$t" -- -max_total_time=30
+            cargo +nightly fuzz run "$t" -- -max_total_time=30 > "fuzz-$t.log" 2>&1 || {
+              fail=1
+              # Crash inputs as public annotations: add them to crates/chronotrace-core/tests/fuzz_regressions.rs
+              grep -E "SUMMARY|Base64:|panicked" "fuzz-$t.log" | head -5 | while IFS= read -r l; do echo "::error title=fuzz $t::$l"; done
+            }
           done
+          exit $fail

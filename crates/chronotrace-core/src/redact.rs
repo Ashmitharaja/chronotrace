@@ -428,6 +428,23 @@ pub fn detect(s: &str) -> Vec<(usize, usize)> {
             i += 1;
         }
     }
+    // Never re-redact our own pseudonyms ("ct-h:" + 16 hex). Their hex can be all digits and
+    // Luhn-valid, which would make redaction non-idempotent (found by fuzzing).
+    let own: Vec<(usize, usize)> = s
+        .match_indices("ct-h:")
+        .map(|(i, m)| (i, i + m.len()))
+        .filter_map(|(i, h)| {
+            let n = b[h..]
+                .iter()
+                .take(16)
+                .take_while(|c| c.is_ascii_hexdigit())
+                .count();
+            (n == 16).then_some((i, h + 16))
+        })
+        .collect();
+    if !own.is_empty() {
+        spans.retain(|&(a, e)| !own.iter().any(|&(oa, oe)| a < oe && oa < e));
+    }
     spans.sort_unstable();
     let mut merged: Vec<(usize, usize)> = Vec::with_capacity(spans.len());
     for (a, e) in spans {

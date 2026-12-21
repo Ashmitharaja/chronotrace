@@ -339,8 +339,13 @@ impl TraceSketch {
         let width = get_len(b, &mut p, 1 << 24)?;
         let depth = get_len(b, &mut p, 64)?;
         let total = get_u64(b, &mut p)?;
-        let mut table = Vec::with_capacity(width * depth);
-        for _ in 0..width * depth {
+        // Every table entry takes at least one byte: never trust the declared size beyond the input.
+        let cells = width * depth;
+        if cells > b.len().saturating_sub(p) {
+            return corrupt("sketch table larger than the file");
+        }
+        let mut table = Vec::with_capacity(cells);
+        for _ in 0..cells {
             table.push(get_u64(b, &mut p)?.min(u32::MAX as u64) as u32);
         }
         Ok(Self {
