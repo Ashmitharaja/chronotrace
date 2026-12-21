@@ -76,7 +76,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install pytest
-          python -m pip install --no-index --find-links crates/chronotrace-py/dist chronotrace
+          python -m pip install --no-index --find-links crates/chronotrace-py/dist chronotrace-ai
           python -m pytest -q crates/chronotrace-py/tests
 
   node:

@@ -9,7 +9,7 @@ One tag push publishes everything: GitHub Release binaries, crates.io, PyPI, npm
 | GitHub | Settings → Environments | create `crates-io`, `pypi`, `npm` (add required reviewers if you want a manual gate) and `github-pages` |
 | GitHub Pages | Settings → Pages | Source: **GitHub Actions** |
 | crates.io | publish `chronotrace-core` and `ctrace` once by hand (`cargo login`, `cargo publish -p chronotrace-core`, `cargo publish -p ctrace`), then each crate → Settings → Trusted Publishing | repository `Ashmitharaja/chronotrace`, workflow `release.yml`, environment `crates-io` |
-| PyPI | Account → Publishing → add a pending publisher | project `chronotrace`, owner `Ashmitharaja`, repository `chronotrace`, workflow `release.yml`, environment `pypi` |
+| PyPI | Account → Publishing → add a pending publisher | project `chronotrace-ai`, owner `Ashmitharaja`, repository `chronotrace`, workflow `release.yml`, environment `pypi` |
 | npm | publish `chronotrace` once by hand (`npm publish` from `crates/chronotrace-node` after a local build), then package → Settings → Trusted Publisher → GitHub Actions | organization/user `Ashmitharaja`, repository `chronotrace`, workflow `release.yml`, environment `npm` |
 | GHCR | nothing: the workflow's `GITHUB_TOKEN` has `packages: write` | after the first push, make the package public under the repository's Packages tab if you want anonymous pulls |
 
@@ -39,7 +39,7 @@ The npm platform packages (`chronotrace-linux-x64-gnu` and so on) are published 
 8. After it finishes, check:
    ```sh
    cargo install ctrace --version X.Y.Z && ctrace bench --verify --quick
-   pip install chronotrace==X.Y.Z && python -c "import chronotrace; print(chronotrace.__version__)"
+   pip install chronotrace-ai==X.Y.Z && python -c "import chronotrace; print(chronotrace.__version__)"
    npm view chronotrace@X.Y.Z version
    docker run --rm ghcr.io/ashmitharaja/chronotrace:X.Y.Z bench --verify --quick
    ```
