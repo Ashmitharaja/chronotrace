@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). Before 1.0 the wire format may change in a minor release.
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). Before 1.0, APIs and CLI flags may change in a minor release, but files you have written stay readable; see docs/STABILITY.md.
 
 ## [Unreleased]
+
+### Added
+- docs/STABILITY.md: what stays compatible across releases, and what 1.0 requires.
+- Format compatibility tests that read committed v1 fixture files (plain, redacted, custom dictionary, fork, crash-truncated, sketch).
+- Nightly fuzz workflow: each target for 60 minutes, with the corpus kept between nights.
+
+### Changed
+- The Python package is published on PyPI as `chronotrace-ai` (`import chronotrace` is unchanged).
+- `.ctsk` sketch files: the reader now checks the version field and rejects unknown versions.
+
+### Fixed
+- Text redaction runs until nothing new is detected, so redacting twice gives the same result (found by fuzzing).
+- A corrupt sketch file could request a table larger than the file and exhaust memory (found by fuzzing).
+
 
 ## [0.1.0] - 2026-12-21
 

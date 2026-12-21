@@ -6,7 +6,7 @@
 //! real numbers.
 use crate::reader::TraceReader;
 use crate::varint::{get_len, get_u64, put_u64};
-use crate::wire::SKETCH_MAGIC;
+use crate::wire::{SKETCH_MAGIC, SKETCH_VERSION};
 use crate::{corrupt, Event, Result};
 use std::fmt;
 
@@ -295,7 +295,7 @@ impl TraceSketch {
 
     pub fn encode(&self) -> Vec<u8> {
         let mut b = SKETCH_MAGIC.to_vec();
-        b.extend_from_slice(&1u16.to_le_bytes());
+        b.extend_from_slice(&SKETCH_VERSION.to_le_bytes());
         put_u64(&mut b, self.events);
         for h in [&self.distinct_handles, &self.distinct_calls] {
             b.push(h.p);
@@ -313,6 +313,12 @@ impl TraceSketch {
     pub fn decode(b: &[u8]) -> Result<Self> {
         if b.len() < 6 || &b[0..4] != SKETCH_MAGIC {
             return corrupt("not a .ctsk sketch file");
+        }
+        let version = u16::from_le_bytes([b[4], b[5]]);
+        if version != SKETCH_VERSION {
+            return Err(crate::Error::Format(format!(
+                "unsupported sketch format version {version}"
+            )));
         }
         let mut p = 6;
         let events = get_u64(b, &mut p)?;

@@ -8,6 +8,8 @@ pub const MAGIC: &[u8; 4] = b"CTRC";
 pub const TRAILER_MAGIC: &[u8; 4] = b"CTRE";
 pub const SKETCH_MAGIC: &[u8; 4] = b"CTSK";
 pub const VERSION: u16 = 1;
+/// Version of the `.ctsk` sketch format (independent of the trace format version).
+pub const SKETCH_VERSION: u16 = 1;
 pub const HEADER_LEN: usize = 32;
 pub const FRAME_HDR_LEN: usize = 9;
 pub const TRAILER_LEN: usize = 48;

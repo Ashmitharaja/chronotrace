@@ -34,7 +34,7 @@ What ChronoTrace does not do, does not guarantee, or has not been tested against
 
 ## Format and storage
 
-- **Format v1 has no stability promise yet.** Version 0.x may change the wire format; readers reject unknown major versions instead of guessing.
+- **Files you write stay readable.** Every later release must read v1 files with the same events and roots, enforced by committed fixtures (docs/STABILITY.md). What is *not* promised before 1.0: that new releases keep writing v1, or that APIs and CLI flags stay the same.
 - **Fork cost is O(prefix).** A fork stores no copy of the prefix, but creating it re-reads the prefix to rebuild the Merkle accumulator and dedup map (8 ms at 824 events in one run). Forks of forks chain parent references; there is no compaction command yet.
 - **Forks reference the parent by relative path and verify its root.** Moving the parent breaks the child until it is moved back; a changed parent is detected, not silently used.
 - The reader caches up to 512 decompressed chunk frames. Memory use was not measured.

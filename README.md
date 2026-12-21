@@ -96,7 +96,7 @@ The same three events written from Rust, Python and Node produce the same Merkle
 
 One `.ctrace` file is a header, a series of CRC-checked frames and a trailer. Payloads are split by content-defined chunking (Gear hash, 256 B / 1 KiB / 8 KiB) and stored once per distinct BLAKE3 hash, so repeated context across agent turns costs a reference instead of a copy. Event metadata is delta- and varint-encoded, blocks are zstd-compressed, and every event is a leaf of an RFC 6962-style Merkle tree whose root is in the trailer. A crash leaves a readable prefix: the reader scans frames forward and stops at the first bad CRC. A fork stores only a parent reference plus its own events.
 
-Full format and module boundaries: [docs/DESIGN.md](docs/DESIGN.md).
+Full format and module boundaries: [docs/DESIGN.md](docs/DESIGN.md). What stays compatible across releases: [docs/STABILITY.md](docs/STABILITY.md).
 
 ## Repository layout
 

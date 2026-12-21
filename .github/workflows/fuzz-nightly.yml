@@ -1,0 +1,86 @@
+# Long fuzzing: every night, each target runs for FUZZ_MINUTES with its corpus carried over
+# from previous nights (actions/cache), so coverage keeps growing instead of restarting.
+# A crash fails the job, prints the input as a public annotation and uploads it as an artifact;
+# turn it into a test in crates/chronotrace-core/tests/fuzz_regressions.rs before fixing.
+name: Fuzz (nightly)
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC daily
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes per target
+        default: "60"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-nightly
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [reader, wire, mcp_redact]
+    env:
+      FUZZ_MINUTES: ${{ inputs.minutes || '60' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+
+      - name: Restore corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
+
+      - name: Fuzz ${{ matrix.target }} for ${{ env.FUZZ_MINUTES }} min
+        working-directory: fuzz
+        run: |
+          t=${{ matrix.target }}
+          mkdir -p corpus/$t artifacts/$t
+          secs=$(( FUZZ_MINUTES * 60 ))
+          set +e
+          cargo +nightly fuzz run "$t" "corpus/$t" -- \
+            -max_total_time=$secs -fork=$(nproc) -ignore_crashes=1 -ignore_ooms=1 -ignore_timeouts=1 \
+            -rss_limit_mb=2048 -timeout=10 -artifact_prefix="artifacts/$t/" > fuzz.log 2>&1
+          set -e
+          tail -5 fuzz.log
+          n=$(ls artifacts/$t | wc -l)
+          echo "corpus: $(ls corpus/$t | wc -l) inputs; findings: $n"
+          if [ "$n" -gt 0 ]; then
+            for f in artifacts/$t/*; do
+              echo "::error title=fuzz $t ($(basename "$f"))::Base64: $(base64 -w0 "$f" | head -c 3000)"
+            done
+            grep -E "panicked at|SUMMARY" fuzz.log | sort | uniq -c | head -20
+            exit 1
+          fi
+
+      - name: Minimise corpus
+        if: always()
+        working-directory: fuzz
+        run: cargo +nightly fuzz cmin ${{ matrix.target }} corpus/${{ matrix.target }} > /dev/null 2>&1 || true
+
+      - name: Save corpus
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+
+      - name: Upload findings
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings-${{ matrix.target }}
+          path: |
+            fuzz/artifacts/${{ matrix.target }}
+            fuzz/fuzz.log
