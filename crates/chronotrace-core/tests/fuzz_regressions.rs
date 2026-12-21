@@ -46,3 +46,15 @@ fn redaction_is_idempotent_on_fuzz_input() {
         String::from_utf8_lossy(&twice)
     );
 }
+
+#[test]
+fn redaction_is_idempotent_when_a_card_hides_in_a_longer_digit_run() {
+    let input = decode("Li4uLi4tLjg4cC04ODg4ODg4LX4tGDgtOC44OHAtODg3Nzc3Ni1jfi0YOC04ODMuMzY4OC1+LS0tUQB4b3hwLTg4OC4uLi4uLi42PS4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLjY2Ni42NjY2IDYzNjY2NjY2NjY2NjY2");
+    let r = Redactor::pseudonymize(b"fuzz");
+    let once = r.apply(&input).into_owned();
+    let twice = r.apply(&once).into_owned();
+    assert_eq!(
+        String::from_utf8_lossy(&once),
+        String::from_utf8_lossy(&twice)
+    );
+}

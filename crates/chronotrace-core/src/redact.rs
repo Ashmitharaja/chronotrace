@@ -313,19 +313,28 @@ impl Redactor {
 
     /// Replace detected secrets/PII inside free text. `None` when nothing was found.
     pub fn scrub_text(&self, s: &str) -> Option<String> {
-        let spans = detect(s);
-        if spans.is_empty() {
-            return None;
+        // Repeat until nothing new is detected. Replacing one span can expose another (e.g. a
+        // card number hidden inside a longer digit run), so a single pass is not idempotent.
+        // Each pass only shrinks unredacted text and tokens are never re-detected, so this ends
+        // quickly; the cap is a safety net.
+        let mut cur: Option<String> = None;
+        for _ in 0..16 {
+            let text = cur.as_deref().unwrap_or(s);
+            let spans = detect(text);
+            if spans.is_empty() {
+                break;
+            }
+            let mut out = String::with_capacity(text.len());
+            let mut last = 0;
+            for (a, b) in spans {
+                out.push_str(&text[last..a]);
+                out.push_str(&self.token(&text[a..b]));
+                last = b;
+            }
+            out.push_str(&text[last..]);
+            cur = Some(out);
         }
-        let mut out = String::with_capacity(s.len());
-        let mut last = 0;
-        for (a, b) in spans {
-            out.push_str(&s[last..a]);
-            out.push_str(&self.token(&s[a..b]));
-            last = b;
-        }
-        out.push_str(&s[last..]);
-        Some(out)
+        cur
     }
 }
 
